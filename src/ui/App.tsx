@@ -14,6 +14,7 @@ import { OpenByCode, SaveGroup, linkFor, useProjectSave } from './SaveGroup';
 import { createShareLink } from '../share';
 import { CustomRow } from './CustomRow';
 import { PhotoPlaces } from './PhotoPlaces';
+import { FixSvgSize } from './FixSvgSize';
 import { highPoint, newCustomId } from '../features/custom';
 import { formatFeet, formatMeters } from '../geo/stats';
 import { composeScene, viewBBox, autoValues, featureView, routeView, viewSizeKm } from '../scene/buildScene';
@@ -1250,6 +1251,7 @@ export function App() {
         </Row>
         <div className="hint">{proof.trim() ? 'The PNG gets this word repeated across it in pale red, so it can be shared for approval without being printed. The SVG is not marked.' : 'Optional: a word like PROOF stamped across the PNG, for sharing a preview.'}</div>
         <div className="hint">Download the SVG and PNG from the bar above the poster; they follow these settings.</div>
+        <FixSvgSize page={{ wMm: scene.widthMm, hMm: scene.heightMm }} />
         <div className="row">
           <button type="button" disabled={linkBusy} title="Put this SVG on the server and copy a link to it that works for one hour, to open it on another computer" onClick={async () => {
             setLinkBusy(true); setLinkMsg('Making the link…');

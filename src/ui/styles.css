@@ -80,6 +80,8 @@ h3 { font-size: 13px; margin: 14px 0 4px; }
 /* --- the file drop zone --- */
 .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; text-align: center; cursor: pointer; background: var(--panel); }
 .drop.over { border-color: var(--accent); color: var(--accent); }
+.drop.small { padding: 10px; font-size: 12px; }
+.fix-size { margin: 8px 0; }
 
 /* --- pens, landmarks and search results --- */
 .penrow { display: grid; grid-template-columns: 34px 1fr 62px auto 28px; gap: 4px; align-items: center; }
