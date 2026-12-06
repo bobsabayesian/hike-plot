@@ -65,12 +65,19 @@ const f = (n: number) => +n.toFixed(3);
 /**
  * The text as lines for a pen: path data of `M x y L x y …` strokes in poster mm, placed like the filled text it replaces
  * (anchor, letter-spacing, justified width, turn about its anchor point). Undefined if a character has no single-stroke shape.
+ *
+ * `maxWidthMm` is the width the layout made room for (the filled text's width): the pen letters run wider than the
+ * filled ones, so when they would not fit they are drawn a little smaller, never past the space the layout gave them.
  */
-export function textToStrokes(t: TextPrim, face: StrokeFace = t.fontKey): string | undefined {
+export function textToStrokes(t: TextPrim, face: StrokeFace = t.fontKey, maxWidthMm?: number): string | undefined {
   if (!canStroke(t.text, face)) return undefined;
   const glyphs = [...t.text].map((c) => glyphOf(face, c)!);
-  const k = (t.sizeMm * CAP_SHARE_BY_FACE[face]) / CAP_HEIGHT;
+  let k = (t.sizeMm * CAP_SHARE_BY_FACE[face]) / CAP_HEIGHT;
   let tracking = t.trackingMm;
+  if (maxWidthMm !== undefined && t.fitWidthMm === undefined && glyphs.length) {
+    const wide = glyphs.reduce((a, g) => a + g.adv * k, 0) + tracking * (glyphs.length - 1);
+    if (wide > maxWidthMm && wide > 0) { const q = maxWidthMm / wide; k *= q; tracking *= q; }
+  }
   const natural = glyphs.reduce((a, g) => a + g.adv * k, 0);
   if (t.fitWidthMm !== undefined && glyphs.length > 1) tracking = Math.max(-0.05 * t.sizeMm, (t.fitWidthMm - natural) / (glyphs.length - 1));
   const width = natural + tracking * (glyphs.length - 1);

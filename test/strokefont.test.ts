@@ -1,3 +1,4 @@
+import { textWidthMm } from '../src/features/measure';
 import { describe, expect, it } from 'vitest';
 import { canStroke, textToStrokes } from '../src/export/strokefont';
 import { prepareScene, SINGLE_STROKE_MAX_MM, type FontSet } from '../src/export/outlines';
@@ -63,7 +64,9 @@ describe('plotter text mode', () => {
     const out = run(text({ text: 'Peak' }), 'single');
     expect(out).toHaveLength(1);
     expect(out[0]).toMatchObject({ kind: 'path', mode: 'stroke', pen: 'ink', widthMm: 0.3 });
-    expect(out[0]!.d).toBe(textToStrokes(text({ text: 'Peak' })));
+    // fitted into the width the layout measured for the filled letters
+    const t = text({ text: 'Peak' });
+    expect(out[0]!.d).toBe(textToStrokes(t, t.fontKey, textWidthMm(t.text, t.sizeMm, t.fontKey, t.trackingMm) - t.trackingMm));
   });
   it('auto uses single strokes for small text and keeps large text filled', () => {
     expect(run(text({ sizeMm: SINGLE_STROKE_MAX_MM }), 'auto')).toHaveLength(1);

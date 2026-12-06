@@ -1,3 +1,4 @@
+import { textWidthMm } from '../features/measure';
 import type { PathPrim, Scene, TextPrim } from '../scene/types';
 import { offsetPath, passOffsets } from './offset';
 import { HATCH_FACTOR, hatchPath } from './hatch';
@@ -127,7 +128,8 @@ export function prepareScene(scene: Scene, mode: ExportMode, fonts?: FontSet, op
       const mode = opts.plotterText ?? 'outline';
       if (mode === 'single' || (mode === 'auto' && p.sizeMm <= SINGLE_STROKE_MAX_MM)) {
         // single strokes: one line per stroke of each letter, drawn with the pen (text with a character the set lacks keeps the outline)
-        const strokes = textToStrokes(p);
+        // within the width the layout measured for the filled letters, so the label stays in its place and clear zone
+        const strokes = textToStrokes(p, p.fontKey, textWidthMm(p.text, p.sizeMm, p.fontKey, p.trackingMm) - p.trackingMm);
         if (strokes) return [{ kind: 'path', part: p.part, d: strokes, color: p.color, pen: p.pen, mode: 'stroke', widthMm: pen, round: true }];
       }
       // plain filled letters: a pen cannot fill, so the letter is outlined and filled in with hatch lines of the same pen

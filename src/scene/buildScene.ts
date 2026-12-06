@@ -666,6 +666,8 @@ function compose(p: Project, terrain?: TerrainField, layoutOnly = false, osm?: O
       const waterAt = prims.length;
       if (p.features.enabled && p.features.water && osm) {
         const waterPen = penFor(p.pens, featurePenId(p.features, 'waterOutline'));
+        // streams and shores are cut around labels like the terrain lines, so no line runs through a name
+        const cutWater = (ls: XY[][]) => cutOutHalos(ls, halos);
         // ripples and wave marks inside lakes (page mm; the lake rings are not clipped, so a shore running off the page still gets rings)
         const ripples = p.features.rippleRings > 0 || p.features.waves
           ? lakeRipples(osm.water.filter((w) => w.kind === 'lake').map((w) => w.coords.map(([la, lo]) => fit.toMm(la, lo) as XY)), frame, { rings: p.features.rippleRings, gapMm: p.features.rippleGapMm, waves: p.features.waves })
@@ -677,10 +679,10 @@ function compose(p: Project, terrain?: TerrainField, layoutOnly = false, osm?: O
             lines.push(piece.map(([x, y]): P3 => [x, y, relief.heightMm(relief.surface.sample(x, y))]));
           }
           for (const piece of ripples) lines.push(piece.map(([x, y]): P3 => [x, y, relief.heightMm(relief.surface.sample(x, y))]));
-          prims.push(...waterLinesPrim(inFrame(visibleRuns(relief, vis, lines)), p.features, waterPen));
+          prims.push(...waterLinesPrim(cutWater(inFrame(visibleRuns(relief, vis, lines))), p.features, waterPen));
         } else {
-          prims.push(...waterPrims(osm.water, mapFit, frame, p.features, waterPen));
-          prims.push(...waterLinesPrim(ripples, p.features, waterPen));
+          prims.push(...waterPrims(osm.water, mapFit, frame, p.features, waterPen, cutWater));
+          prims.push(...waterLinesPrim(cutWater(ripples), p.features, waterPen));
         }
       }
 

@@ -9,13 +9,13 @@ const f = (n: number) => +n.toFixed(2);
 const toD = (lines: XY[][]) => lines.map((l) => l.map(([x, y], i) => `${i ? 'L' : 'M'}${f(x)} ${f(y)}`).join('')).join('');
 
 /** Rivers, streams and lake outlines as thin strokes clipped to the map frame (real geometry, plotter-safe). */
-export function waterPrims(water: WaterLine[], fit: Fit, frame: Rect, s: FeatureSettings, pen: Pen): Prim[] {
+export function waterPrims(water: WaterLine[], fit: Fit, frame: Rect, s: FeatureSettings, pen: Pen, cut: (lines: XY[][]) => XY[][] = (l) => l): Prim[] {
   const lines: XY[][] = [];
   for (const w of water) {
     const mm = simplifyXY(w.coords.map(([la, lo]) => fit.toMm(la, lo)), 0.08);
     lines.push(...clipPolyline(mm, frame));
   }
-  return waterLinesPrim(lines, s, pen);
+  return waterLinesPrim(cut(lines), s, pen);
 }
 
 /** Water lines that are already page polylines, as one stroked path in the water pen. */
