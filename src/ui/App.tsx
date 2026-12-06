@@ -759,6 +759,10 @@ export function App() {
                 <label key={g.kind}><input type="checkbox" checked={p.doodles.kinds[g.kind]} onChange={(e) => set((x) => { x.doodles.kinds[g.kind] = e.target.checked; })} /> {g.label}</label>
               ))}
             </div>
+            <Row label="Waterfalls"><input type="checkbox" checked={p.doodles.waterfalls} onChange={(e) => set((x) => { x.doodles.waterfalls = e.target.checked; })} /><span>where a stream runs off the front of the map</span></Row>
+            {p.doodles.waterfalls && (!p.relief.enabled || !p.features.enabled || !p.features.water) && (
+              <div className="hint">Waterfalls need 3D relief on, and Water outlines on in Landmarks.</div>
+            )}
             <div className="hint">Little single-stroke drawings set down where there is room: not on the route, the labels or each other, with clear paper around each (the terrain lines and land cover marks under it are cut away). Trees come in groves and birds in flocks. In the 3D view the trees, tents, mountains, flags and cairns stand on terrain you can see, and the cloud, sun and birds go in the sky; on a flat map they all go on the map. Shuffle scatters them differently.</div>
           </>)}
         </Group>
@@ -835,6 +839,13 @@ export function App() {
             <label title="Small wave marks over open water"><input type="checkbox" checked={p.features.waves ?? false} onChange={(e) => set((x) => { x.features.waves = e.target.checked; })} /> Wave marks on lakes</label>
             <label title="Write river and lake names"><input type="checkbox" checked={p.features.waterLabels} onChange={(e) => set((x) => { x.features.waterLabels = e.target.checked; })} /> Water labels</label>
           </div>
+          {p.features.water && (
+            <Row label="Water passes">
+              <select value={p.features.waterPasses ?? 1} onChange={(e) => set((x) => { x.features.waterPasses = +e.target.value; })}>
+                {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n === 1 ? '1 (a single line)' : `${n}, side by side`}</option>)}
+              </select>
+            </Row>
+          )}
           <Row label="Clear around labels"><input type="range" min={0} max={20} step={0.5} value={p.features.clearMm ?? 0} onChange={(e) => set((x) => { x.features.clearMm = +e.target.value; })} /><span>{p.features.clearMm ? `${p.features.clearMm} mm` : 'off'}</span></Row>
           <Row label="Size (pt)"><input type="number" min={6} max={60} value={p.features.sizePt} onChange={(e) => set((x) => { x.features.sizePt = +e.target.value || 11; })} /></Row>
           <Row label="Pen"><PenSelect pens={p.pens} value={p.features.pens.default} onChange={(id) => set((x) => { x.features.pens.default = id!; })} /></Row>

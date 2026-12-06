@@ -11,7 +11,8 @@ import { resolveCustom } from '../features/custom';
 import { cutNearRoute, cutOutHalos } from '../features/halo';
 import { buildRelief, contourLines, needsHiding, pageLines, ridgeRowLines, type Relief } from '../relief/relief';
 import { buildSurface } from '../relief/surface';
-import { baseLines, strataLevels } from '../relief/base';
+import { baseLines, floorZ, strataLevels } from '../relief/base';
+import { streamExits, waterfalls } from '../doodles/waterfall';
 import { band, depthOf, splitFar, thinLine } from '../relief/fade';
 import { distanceTicks, everyAlong, tickLabel, tickMark, tickMeters } from './routeMarks';
 import { thinUnder } from '../cover/thin';
@@ -450,6 +451,12 @@ function compose(p: Project, terrain?: TerrainField, layoutOnly = false, osm?: O
         })
         : [];
       const halos = [...labelHalos, ...doodleHalos(doodles, p.doodles.clearMm)];
+      // waterfalls where streams run off a side facing the viewer (3D); the base's lines behind them are cut away
+      const waterPenNow = penFor(p.pens, featurePenId(p.features, 'waterOutline'));
+      const falls = relief && osm && p.doodles.enabled && p.doodles.waterfalls && p.features.enabled && p.features.water
+        ? waterfalls(relief, streamExits(relief, p.relief, osm.water, fit, frame), floorZ(relief, p.relief.base.depthMm), Math.max(2.5, 5 * inkWidth(waterPenNow)))
+        : [];
+      const cutFalls = (ls: XY[][]) => falls.reduce((acc, fl) => cutNearRoute(acc, fl.cutter, fl.cutR), ls);
       // clear paper beside the route: half of what the route draws (its weight, or the pen's line if that is wider) plus the gap
       const routeClearR = (p.route.clearMm ?? 0) > 0 && routeXY.length >= 2 ? Math.max(p.route.weightMm, inkWidth(penFor(p.pens, p.route.pen))) / 2 + p.route.clearMm! : 0;
       const clearLines = (lines: XY[][]): XY[][] => cutNearRoute(cutOutHalos(inFrame(lines), halos), routeXY, routeClearR);
@@ -578,8 +585,8 @@ function compose(p: Project, terrain?: TerrainField, layoutOnly = false, osm?: O
           const lines = baseLines(relief, base, p.relief, strataLevels(relief, base.depthMm, stepM));
           const basePen = base.pen ?? tc.pen;
           const basePaint = { color: colorOf(basePen), pen: basePen, mode: 'stroke' as const, opacity: tc.opacity };
-          const outline = clearLines(lines.outline);
-          const faces = clearLines(lines.faces);
+          const outline = cutFalls(clearLines(lines.outline));
+          const faces = cutFalls(clearLines(lines.faces));
           if (faces.length) prims.push({ kind: 'path', d: toD(faces), widthMm: tc.weightMm, ...basePaint });
           if (outline.length) prims.push({ kind: 'path', d: toD(outline), widthMm: tc.indexWeightMm, ...basePaint, ...(basePen === tc.pen ? { minPasses: 2 } : {}) });
         }
@@ -686,6 +693,10 @@ function compose(p: Project, terrain?: TerrainField, layoutOnly = false, osm?: O
         }
       }
 
+      if (falls.length) {
+        const page = inFrame(cutOutHalos(falls.flatMap((fl) => fl.lines), halos));
+        if (page.length) prims.push({ kind: 'path', d: toD(page), color: colorOf(waterPenNow.id), pen: waterPenNow.id, mode: 'stroke', widthMm: p.features.waterWeightMm, round: true });
+      }
       tagFrom(waterAt, 'water');
       if (doodles.length) {
         const doodlesAt = prims.length;

@@ -15,6 +15,8 @@ export interface DoodleSettings {
   skyPen: string;
   weightMm: number;
   kinds: Record<DoodleKind, boolean>;
+  /** in 3D: a waterfall where a stream runs off a side of the map that faces the viewer */
+  waterfalls: boolean;
 }
 
 const PEN_INK = 'ink';
@@ -24,6 +26,7 @@ export const defaultDoodles = (): DoodleSettings => ({
   enabled: false, density: 40, sizeMm: 11, seed: 1, clearMm: 1.2, pen: PEN_INK, skyPen: PEN_BLUE, weightMm: 0.25,
   // only the sun to begin with: the rest are there to tick when wanted
   kinds: Object.fromEntries(DOODLE_KINDS.map((k) => [k, k === 'sun'])) as Record<DoodleKind, boolean>,
+  waterfalls: false,
 });
 
 /** Settings read from a file: unknown kinds ignored, missing ones as they are by default, numbers in range. */
@@ -44,5 +47,6 @@ export function normalizeDoodles(raw: unknown): DoodleSettings {
     skyPen: typeof r.skyPen === 'string' ? r.skyPen : d.skyPen,
     weightMm: num(r.weightMm, 0.05, 1, d.weightMm),
     kinds,
+    waterfalls: r.waterfalls === true,
   };
 }

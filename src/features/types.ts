@@ -112,6 +112,8 @@ export interface FeatureSettings {
   /** terrain lines are cut this many mm around every label (0 = leave them) */
   clearMm: number;
   waterWeightMm: number;
+  /** how many times the plotter draws each water line, side by side (1 = once, at the water weight) */
+  waterPasses: number;
   /** rings that follow each lake's shore a little way in (0 = none) */
   rippleRings: number;
   /** how far apart the shore and the rings are, mm */
@@ -155,6 +157,7 @@ export const defaultFeatures = (): FeatureSettings => ({
   icons: {},
   clearMm: 0,
   waterWeightMm: 0.2,
+  waterPasses: 1,
   rippleRings: 0,
   rippleGapMm: 1.2,
   waves: false,

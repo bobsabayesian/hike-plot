@@ -2,7 +2,7 @@ import { clipPolyline, simplifyXY, type Rect, type XY } from '../geo/clip';
 import type { Fit } from '../geo/project';
 import type { Prim } from '../scene/types';
 import { placeLandmarks, type LandmarkPlacement, type PlaceInput } from './select';
-import type { Pen } from '../scene/pens';
+import { inkWidth, type Pen } from '../scene/pens';
 import type { FeatureSettings, Icon, LabelKind, LandmarkKind, WaterLine } from './types';
 
 const f = (n: number) => +n.toFixed(2);
@@ -20,9 +20,11 @@ export function waterPrims(water: WaterLine[], fit: Fit, frame: Rect, s: Feature
 
 /** Water lines that are already page polylines, as one stroked path in the water pen. */
 export function waterLinesPrim(lines: XY[][], s: FeatureSettings, pen: Pen): Prim[] {
-  return lines.length
-    ? [{ kind: 'path', d: toD(lines), color: pen.color, pen: pen.id, mode: 'stroke', widthMm: s.waterWeightMm }]
-    : [];
+  if (!lines.length) return [];
+  // more than one pass: the line is as wide as that many passes of the pen side by side, and the plotter draws exactly that many
+  const n = Math.max(1, Math.min(4, Math.round(s.waterPasses ?? 1)));
+  const passes = n > 1 ? { widthMm: +(n * inkWidth(pen)).toFixed(4), minPasses: n } : { widthMm: s.waterWeightMm };
+  return [{ kind: 'path', d: toD(lines), color: pen.color, pen: pen.id, mode: 'stroke', ...passes }];
 }
 
 /** a small circle outline centered at (cx, cy) */
